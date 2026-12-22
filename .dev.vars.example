@@ -1,0 +1,4 @@
+TURNSTILE_SECRET_KEY=your-turnstile-secret-key
+TURNSTILE_EXPECTED_HOSTNAME=your-site.example
+GEMINI_API_KEY=your-gemini-api-key
+GEMINI_MODEL=gemini-3.5-flash-lite

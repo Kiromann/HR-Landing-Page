@@ -8,7 +8,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Check } from "lucide-react";
+import { Check, X } from "lucide-react";
+import { createWhatsAppUrl } from "@/lib/whatsapp";
 
 enum PopularPlanType {
   NO = 0,
@@ -19,56 +20,66 @@ interface PricingProps {
   title: string;
   popular: PopularPlanType;
   price: number;
+  perPrice: string;
   description: string;
   buttonText: string;
   benefitList: string[];
+  limitationList: string[];
 }
 
 const pricingList: PricingProps[] = [
   {
-    title: "Free",
+    title: "Starter Package",
     popular: 0,
-    price: 0,
+    price: 20,
+    perPrice: "/project",
     description:
-      "Lorem ipsum dolor sit, amet ipsum consectetur adipisicing elit.",
+      "Basic HR audit, employment contract templates, core employee handbook, and 1 revision session.",
     buttonText: "Get Started",
     benefitList: [
-      "1 Team member",
-      "2 GB Storage",
-      "Upto 4 pages",
-      "Community support",
-      "lorem ipsum dolor",
+      "Basic HR audit & document mapping",
+      "Employment contract templates & core handbook",
+      "1x document revision session",
+    ],
+    limitationList: [
+      "Monthly payroll & social security (BPJS) coordination",
+      "Ongoing recruitment support",
     ],
   },
   {
-    title: "Premium",
+    title: "Growth Package",
     popular: 1,
-    price: 5,
+    price: 200,
+    perPrice: "/month",
     description:
-      "Lorem ipsum dolor sit, amet ipsum consectetur adipisicing elit.",
+      "Recruitment support (up to 3 positions/month), payroll & social security (BPJS) coordination, quarterly performance reviews, and priority chat support (SLA).",
     buttonText: "Start Free Trial",
     benefitList: [
-      "4 Team member",
-      "4 GB Storage",
-      "Upto 6 pages",
-      "Priority support",
-      "lorem ipsum dolor",
+      "All features of the Starter Package",
+      "Recruitment for up to 3 positions/month",
+      "Coordination of payroll, social security (BPJS), and payslips",
+      "Quarterly performance reviews",
+    ],
+    limitationList: [
+      "Multi-entity support & specialized industrial relations"
     ],
   },
   {
-    title: "Enterprise",
+    title: "Enterprise Package",
     popular: 0,
-    price: 40,
+    price: 400,
+    perPrice: "/month",
     description:
-      "Lorem ipsum dolor sit, amet ipsum consectetur adipisicing elit.",
+      "Multi-entity support, organizational restructuring, industrial relations guidance, and customized SLAs.",
     buttonText: "Contact US",
     benefitList: [
-      "10 Team member",
-      "8 GB Storage",
-      "Upto 10 pages",
-      "Priority support",
-      "lorem ipsum dolor",
+      "All features of the Growth Package",
+      "Multi-entity and branch support",
+      "Industrial relations guidance",
+      "Dedicated consulting SLA",
+      "Executive reports & custom SOPs",
     ],
+    limitationList: [],
   },
 ];
 
@@ -78,27 +89,28 @@ export const Pricing = () => {
       id="pricing"
       className="container py-24 sm:py-32"
     >
-      <h2 className="text-3xl md:text-4xl font-bold text-center">
-        Get
-        <span className="bg-gradient-to-b from-primary/60 to-primary text-transparent bg-clip-text">
-          {" "}
-          Unlimited{" "}
-        </span>
-        Access
-      </h2>
-      <h3 className="text-xl text-center text-muted-foreground pt-4 pb-8">
-        Lorem ipsum dolor sit amet consectetur adipisicing elit. Alias
-        reiciendis.
-      </h3>
+      <div className="font-bold">
+        <h2 className="text-3xl md:text-4xl text-center">
+          Get
+          <span className="bg-gradient-to-b from-primary/60 to-primary text-transparent bg-clip-text">
+            {" "}
+            Unlimited{" "}
+          </span>
+          Access
+        </h2>
+        <h3 className="text-[12px] md:text-[20px] text-center text-muted-foreground pt-4 pb-8">
+          Flexible HR packages tailored to your company's current stage and operational needs.
+        </h3>
+      </div>
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
         {pricingList.map((pricing: PricingProps) => (
           <Card
             key={pricing.title}
-            className={
+            className={`flex flex-col ${
               pricing.popular === PopularPlanType.YES
                 ? "drop-shadow-xl shadow-black/10 dark:shadow-white/10"
                 : ""
-            }
+            }`}
           >
             <CardHeader>
               <CardTitle className="flex item-center justify-between">
@@ -106,7 +118,7 @@ export const Pricing = () => {
                 {pricing.popular === PopularPlanType.YES ? (
                   <Badge
                     variant="secondary"
-                    className="text-sm text-primary"
+                    className="tex-sm text-center font-bold text-primary"
                   >
                     Most popular
                   </Badge>
@@ -114,34 +126,54 @@ export const Pricing = () => {
               </CardTitle>
               <div>
                 <span className="text-3xl font-bold">${pricing.price}</span>
-                <span className="text-muted-foreground"> /month</span>
+                <span className="text-muted-foreground"> {pricing.perPrice}</span>
               </div>
 
-              <CardDescription>{pricing.description}</CardDescription>
+              <CardDescription className="min-h-[60px]">{pricing.description}</CardDescription>
             </CardHeader>
 
             <CardContent>
-              <Button className="w-full">{pricing.buttonText}</Button>
+              <Button asChild className="w-full">
+                <a
+                  href={createWhatsAppUrl(
+                    `Halo, saya tertarik memesan ${pricing.title.toLowerCase()} dan ingin berdiskusi lebih lanjut.`,
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {pricing.buttonText}
+                </a>
+              </Button>
             </CardContent>
 
-            <hr className="w-4/5 m-auto mb-4" />
+            <hr className="w-4/5 mx-auto mb-4" />
 
-            <CardFooter className="flex">
+            <CardFooter className="text-[12px] md:text-[15px] flex-1 items-start">
               <div className="space-y-4">
                 {pricing.benefitList.map((benefit: string) => (
                   <span
                     key={benefit}
                     className="flex"
                   >
-                    <Check className="text-green-500" />{" "}
+                    <Check className="w-5 h-5 text-green-500 shrink-0 mt-0.5" />{" "}
                     <h3 className="ml-2">{benefit}</h3>
+                  </span>
+                ))}
+
+                {pricing.limitationList.map((limitation: string) => (
+                  <span
+                    key={limitation}
+                    className="flex"
+                  >
+                    <X className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />{" "}
+                    <h3 className="ml-2">{limitation}</h3>
                   </span>
                 ))}
               </div>
             </CardFooter>
           </Card>
         ))}
-      </div>
+    </div>
     </section>
   );
 };

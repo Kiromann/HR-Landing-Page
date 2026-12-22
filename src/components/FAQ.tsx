@@ -5,46 +5,43 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 
-interface FAQProps {
+interface FAQItem {
   question: string;
   answer: string;
   value: string;
 }
 
-const FAQList: FAQProps[] = [
+interface FAQProps {
+  onAskChatbot: () => void;
+}
+
+const FAQList: FAQItem[] = [
   {
-    question: "Is this template free?",
-    answer: "Yes. It is a free ChadcnUI template.",
+    question: "Do we need to replace our current attendance system?",
+    answer: "Not necessarily. We can adapt to the tools your team is already using or recommend the most efficient options.",
     value: "item-1",
   },
   {
-    question: "Lorem ipsum dolor sit amet consectetur adipisicing elit?",
+    question: "How long does the initial setup process take?",
     answer:
-      "Lorem ipsum dolor sit amet, consectetur adipisicing elit. Sint labore quidem quam? Consectetur sapiente iste rerum reiciendis animi nihil nostrum sit quo, modi quod.",
+      "Typically 1–2 weeks for the Foundation package, depending on the completeness of your employee data.",
     value: "item-2",
   },
   {
     question:
-      "Lorem ipsum dolor sit amet  Consectetur natus dolores minus quibusdam?",
+      "How is employee data secured during the consultation?",
     answer:
-      "Lorem ipsum dolor sit amet consectetur, adipisicing elit. Labore qui nostrum reiciendis veritatis necessitatibus maxime quis ipsa vitae cumque quo?",
+      "Please do not share national ID numbers (NIK), bank account numbers, actual payslips, or other confidential documents via the AI chat. For initial discussions, please use aggregated figures instead.",
     value: "item-3",
   },
   {
-    question: "Lorem ipsum dolor sit amet, consectetur adipisicing elit?",
-    answer: "Lorem ipsum dolor sit amet consectetur, adipisicing elit.",
+    question: "Can we consult on specific requirements outside of the standard packages?",
+    answer: "Yes. The chatbot will summarize your needs and direct you to a WhatsApp admin for a tailored proposal.",
     value: "item-4",
-  },
-  {
-    question:
-      "Lorem ipsum dolor sit amet consectetur adipisicing elit. Consectetur natus?",
-    answer:
-      "Lorem ipsum dolor sit amet, consectetur adipisicing elit. Sint labore quidem quam? Consectetur sapiente iste rerum reiciendis animi nihil nostrum sit quo, modi quod.",
-    value: "item-5",
   },
 ];
 
-export const FAQ = () => {
+export const FAQ = ({ onAskChatbot }: FAQProps) => {
   return (
     <section
       id="faq"
@@ -62,7 +59,7 @@ export const FAQ = () => {
         collapsible
         className="w-full AccordionRoot"
       >
-        {FAQList.map(({ question, answer, value }: FAQProps) => (
+        {FAQList.map(({ question, answer, value }: FAQItem) => (
           <AccordionItem
             key={value}
             value={value}
@@ -78,13 +75,13 @@ export const FAQ = () => {
 
       <h3 className="font-medium mt-4">
         Still have questions?{" "}
-        <a
-          rel="noreferrer noopener"
-          href="#"
+        <button
+          type="button"
+          onClick={onAskChatbot}
           className="text-primary transition-all border-primary hover:border-b-2"
         >
-          Contact us
-        </a>
+          Ask Chatbot
+        </button>
       </h3>
     </section>
   );

@@ -57,3 +57,29 @@ npm install
 ```bash
 npm run dev
 ```
+
+## Cloudflare Pages, Turnstile, and Gemini chat
+
+The chat API runs in `functions/api/chat.ts`. Create a Cloudflare Turnstile widget using **Managed** mode; the site renders it only when the chat opens and verifies each token in the Pages Function before sending a prompt to Gemini. The Gemini key and Turnstile secret must stay on the server.
+
+### Local development
+
+1. Copy `.env.example` to `.env.local` and set `VITE_TURNSTILE_SITE_KEY`.
+2. Copy `.dev.vars.example` to `.dev.vars` and set `TURNSTILE_SECRET_KEY`, `TURNSTILE_EXPECTED_HOSTNAME`, `GEMINI_API_KEY`, and `GEMINI_MODEL`.
+3. Run the Pages Functions runtime:
+
+```bash
+npm run cf:dev
+```
+
+For automated/local widget testing, Cloudflare provides test keys. Use the always-pass site key `1x00000000000000000000AA` with the always-pass secret `1x0000000000000000000000000000000AA`, and set `TURNSTILE_EXPECTED_HOSTNAME=example.com`. Do not use test keys in production.
+
+### Cloudflare Pages deployment
+
+- Set the build command to `npm run build` and the output directory to `dist`.
+- Set `VITE_TURNSTILE_SITE_KEY` as a Pages build environment variable.
+- Add `TURNSTILE_SECRET_KEY` and `GEMINI_API_KEY` as encrypted Pages Function secrets. Do not add them to `wrangler` vars, the Vite environment, or source control.
+- Set `GEMINI_MODEL` and `TURNSTILE_EXPECTED_HOSTNAME` as Pages environment variables. The hostname value contains only the domain, without a scheme or path.
+- Redeploy after configuring the variables and secrets.
+
+Turnstile helps filter automated requests, but it does not prove a visitor's identity or guarantee that all bots are blocked. For additional Gemini quota protection, configure a Cloudflare rate-limiting rule for `/api/chat` and set appropriate API quotas in Google AI Studio/Google Cloud.

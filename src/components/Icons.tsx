@@ -2,26 +2,75 @@ export const LogoIcon = () => {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
+      viewBox="0 0 32 32"
       fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="lucide lucide-panels-top-left mr-2 w-6 h-6"
+      aria-hidden="true"
+      focusable="false"
+      className="mr-2 w-6 h-6"
     >
-      <rect
-        width="18"
-        height="18"
-        x="3"
-        y="3"
-        rx="2"
+      <circle cx="11" cy="8" r="4" fill="#F596D3" />
+      <circle cx="21" cy="8" r="4" fill="#03a3d7" />
+      <path
+        d="M3.5 26c0-6 3.1-10 7.5-10 3.5 0 6 2 8 5"
+        stroke="#F596D3"
+        strokeWidth="4"
+        strokeLinecap="round"
       />
-      <path d="M3 9h18" />
-      <path d="M9 21V9" />
+      <path
+        d="M28.5 26c0-6-3.1-10-7.5-10-3.5 0-6 2-8 5"
+        stroke="#03a3d7"
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
     </svg>
   );
 };
+
+type NumberIconProps = {
+  number: number;
+};
+
+export const NumberIcon = ({ number }: NumberIconProps) => {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 128 128"
+      className="w-12 text-primary"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle
+        cx="64"
+        cy="64"
+        r="48"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="8"
+      />
+      <text
+        x="64"
+        y="88"
+        fill="currentColor"
+        fontFamily="Arial, sans-serif"
+        fontSize="68"
+        fontWeight="700"
+        textAnchor="middle"
+      >
+        {number}
+      </text>
+    </svg>
+  );
+};
+
+export const Number1Icon = () => <NumberIcon number={1} />;
+export const Number2Icon = () => <NumberIcon number={2} />;
+export const Number3Icon = () => <NumberIcon number={3} />;
+export const Number4Icon = () => <NumberIcon number={4} />;
+export const Number5Icon = () => <NumberIcon number={5} />;
+export const Number6Icon = () => <NumberIcon number={6} />;
+export const Number7Icon = () => <NumberIcon number={7} />;
+export const Number8Icon = () => <NumberIcon number={8} />;
+export const Number9Icon = () => <NumberIcon number={9} />;
 
 export const MedalIcon = () => {
   return (
@@ -659,6 +708,78 @@ export const MagnifierIcon = () => {
           d="M79.73,20.75c0,.15-.21.08-.56-.16a2.05,2.05,0,0,1-.42-.41c0-.11-.1-.22-.13-.3s.13-.53.15-.71a1.16,1.16,0,0,1,.19-.44c.17-.27.33-.57.5-.86a.43.43,0,0,1,.16-.17,1.33,1.33,0,0,0,.5-.63c0-.05,0-.08,0-.15s.34-.76.44-.81.44-.31.67-.45c0,0,0-.07.12-.05s.21,0,.27-.08a.73.73,0,0,1,.29-.19.9.9,0,0,1,.27,0,.87.87,0,0,1,.28.25c0,.09.15.15.24.23l.09.08a3,3,0,0,1,0,.78l-.17.37a3.3,3.3,0,0,0-.18.45c0,.05-.07.06-.12.09s-.23.64-.25.66-.1.26-.31.29c0,0,0,0-.06.06a2.22,2.22,0,0,1-.44.58,2.69,2.69,0,0,0-.19.32l-.07,0s-.06,0-.07.06a5.92,5.92,0,0,0-.51.76c0,.07-.39.24-.43.32S79.73,20.69,79.73,20.75Z"
         />
       </g>
+    </svg>
+  );
+};
+
+export const HiringIcon = () => {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 128 128"
+      className="w-12 text-primary"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle cx="49" cy="38" r="15" />
+      <path d="M20 98V86c0-15 12-27 29-27s29 12 29 27v12" />
+      <rect x="73" y="66" width="40" height="32" rx="6" />
+      <path d="M84 66v-5c0-4 3-7 7-7h4c4 0 7 3 7 7v5M73 79h40" />
+      <circle cx="93" cy="82" r="4" fill="currentColor" stroke="none" />
+      <path d="M108 33v18M99 42h18" />
+    </svg>
+  );
+};
+
+export const PayrollIcon = () => {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 128 128"
+      className="w-12 text-primary"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect x="18" y="36" width="92" height="60" rx="10" />
+      <path d="M18 54h92M38 36V28h52v8" />
+      <circle cx="74" cy="75" r="16" />
+      <path d="M74 64v22M82 68c-2-3-5-4-9-4-5 0-8 2-8 6 0 9 18 4 18 13 0 4-4 7-9 7-5 0-9-2-11-5" />
+      <circle cx="29" cy="75" r="4" fill="currentColor" stroke="none" />
+    </svg>
+  );
+};
+
+export const PerformanceIcon = () => {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 128 128"
+      className="w-12 text-primary"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M18 104V24M18 104h92" />
+      <rect x="35" y="78" width="16" height="26" rx="3" />
+      <rect x="64" y="59" width="16" height="45" rx="3" />
+      <rect x="93" y="39" width="16" height="65" rx="3" />
+      <path d="M29 69l24-21 21 9 27-28" />
+      <path d="M87 29h14v14" />
+      <circle cx="64" cy="68" r="3" fill="currentColor" stroke="none" />
     </svg>
   );
 };

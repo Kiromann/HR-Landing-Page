@@ -13,6 +13,7 @@ interface TeamProps {
   imageUrl: string;
   name: string;
   position: string;
+  description: string;
   socialNetworks: SociaNetworkslProps[];
 }
 
@@ -24,70 +25,77 @@ interface SociaNetworkslProps {
 const teamList: TeamProps[] = [
   {
     imageUrl: "https://i.pravatar.cc/150?img=35",
-    name: "Emma Smith",
-    position: "Product Manager",
+    name: "Sarah Jenkins",
+    position: "Principal HR Consultant",
+    description:
+      "Leads fractional HR strategy, organizational design, and OKR alignment for scaling teams.",
     socialNetworks: [
       {
         name: "Linkedin",
-        url: "https://www.linkedin.com/in/leopoldo-miranda/",
+        url: "#Linkedin",
       },
       {
         name: "Facebook",
-        url: "https://www.facebook.com/",
+        url: "#Facebook",
       },
       {
         name: "Instagram",
-        url: "https://www.instagram.com/",
+        url: "#Instagram",
       },
     ],
   },
   {
     imageUrl: "https://i.pravatar.cc/150?img=60",
     name: "John Doe",
-    position: "Tech Lead",
+    position: "Talent Acquisition Lead",
+    description:
+      "Drives end-to-end hiring pipelines and employer branding using data-backed ATS workflows.",
     socialNetworks: [
       {
         name: "Linkedin",
-        url: "https://www.linkedin.com/in/leopoldo-miranda/",
+        url: "#Linkedin",
       },
       {
         name: "Facebook",
-        url: "https://www.facebook.com/",
+        url: "#Facebook",
       },
       {
         name: "Instagram",
-        url: "https://www.instagram.com/",
+        url: "#Instagram",
       },
     ],
   },
   {
     imageUrl: "https://i.pravatar.cc/150?img=36",
     name: "Ashley Ross",
-    position: "Frontend Developer",
+    position: "Payroll & HRIS Specialist",
+    description:
+      "Manages automated payroll, PPh 21 tax compliance, BPJS, and cloud attendance setups.",
     socialNetworks: [
       {
         name: "Linkedin",
-        url: "https://www.linkedin.com/in/leopoldo-miranda/",
+        url: "#Linkedin",
       },
-
       {
         name: "Instagram",
-        url: "https://www.instagram.com/",
+        url: "#Instagram",
       },
     ],
   },
   {
     imageUrl: "https://i.pravatar.cc/150?img=17",
     name: "Bruce Rogers",
-    position: "Backend Developer",
+    position: "Labor Compliance Advisor",
+    description:
+      "Ensures audit-ready employment contracts, company regulations, and labor law compliance.",
     socialNetworks: [
       {
         name: "Linkedin",
-        url: "https://www.linkedin.com/in/leopoldo-miranda/",
+        url: "#Linkedin",
       },
       {
         name: "Facebook",
-        url: "https://www.facebook.com/",
+        url: "#Facebook",
       },
     ],
   },
@@ -112,21 +120,22 @@ export const Team = () => {
       id="team"
       className="container py-24 sm:py-32"
     >
-      <h2 className="text-3xl md:text-4xl font-bold">
-        <span className="bg-gradient-to-b from-primary/60 to-primary text-transparent bg-clip-text">
-          Our Dedicated{" "}
-        </span>
-        Crew
-      </h2>
+      <div className="font-bold">
+        <h2 className="text-3xl md:text-4xl">
+          <span className="bg-gradient-to-b from-primary/60 to-primary text-transparent bg-clip-text">
+            Our Dedicated{" "}
+          </span>
+          Crew
+        </h2>
 
-      <p className="mt-4 mb-10 text-xl text-muted-foreground">
-        Lorem ipsum dolor sit amet consectetur, adipisicing elit. Veritatis
-        dolor pariatur sit!
-      </p>
+        <p className="mt-4 mb-10 text-[12px] md:text-[20px] text-muted-foreground">
+          Experienced HR practitioners and labor specialists dedicated to streamlining your people operations.
+        </p>
+      </div>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 gap-y-10">
         {teamList.map(
-          ({ imageUrl, name, position, socialNetworks }: TeamProps) => (
+          ({ imageUrl, name, position, description, socialNetworks }: TeamProps) => (
             <Card
               key={name}
               className="bg-muted/50 relative mt-8 flex flex-col justify-center items-center"
@@ -144,7 +153,7 @@ export const Team = () => {
               </CardHeader>
 
               <CardContent className="text-center pb-2">
-                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit.</p>
+                <p>{description}</p>
               </CardContent>
 
               <CardFooter>
@@ -153,7 +162,7 @@ export const Team = () => {
                     <a
                       rel="noreferrer noopener"
                       href={url}
-                      target="_blank"
+                      target=""
                       className={buttonVariants({
                         variant: "ghost",
                         size: "sm",

@@ -1,6 +1,6 @@
 import { Card, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { MagnifierIcon, WalletIcon, ChartIcon } from "./Icons";
-import cubeLeg from "../assets/cube-leg.png";
+import customerFirst from "../assets/customerFirst.webp";
 
 interface ServiceProps {
   title: string;
@@ -10,21 +10,21 @@ interface ServiceProps {
 
 const serviceList: ServiceProps[] = [
   {
-    title: "Code Collaboration",
+    title: "Startups & Scale-ups",
     description:
-      "Lorem ipsum dolor sit amet consectetur adipisicing elit. Nisi nesciunt est nostrum omnis ab sapiente.",
+      "Focus on rapid hiring, ESOPs/base bonuses, and workplace culture",
     icon: <ChartIcon />,
   },
   {
-    title: "Project Management",
+    title: "Multi-Location Companies",
     description:
-      "Lorem ipsum dolor sit amet consectetur adipisicing elit. Nisi nesciunt est nostrum omnis ab sapiente.",
+      "Focus on shift management, cross-city attendance tracking, and SOP standardization",
     icon: <WalletIcon />,
   },
   {
-    title: "Task Automation",
+    title: "Fractional HR Lead",
     description:
-      "Lorem ipsum dolor sit amet consectetur adipisicing elit. Nisi nesciunt est nostrum omnis ab sapiente.",
+      "A senior, part-time HR consultant to support the CEO and Head of Operations",
     icon: <MagnifierIcon />,
   },
 ];
@@ -34,17 +34,17 @@ export const Services = () => {
     <section className="container py-24 sm:py-32">
       <div className="grid lg:grid-cols-[1fr,1fr] gap-8 place-items-center">
         <div>
-          <h2 className="text-3xl md:text-4xl font-bold">
-            <span className="bg-gradient-to-b from-primary/60 to-primary text-transparent bg-clip-text">
-              Client-Centric{" "}
-            </span>
-            Services
-          </h2>
-
-          <p className="text-muted-foreground text-xl mt-4 mb-8 ">
-            Lorem ipsum dolor sit amet consectetur, adipisicing elit. Veritatis
-            dolor.
-          </p>
+          <div className="font-bold">
+            <h2 className="text-3xl md:text-4xl">
+              <span className="bg-gradient-to-b from-primary/60 to-primary text-transparent bg-clip-text">
+                Client-Centric{" "}
+              </span>
+              Services
+            </h2>
+            <p className="text-muted-foreground text-[12px] md:text-[18px] mt-4 mb-8 ">
+              Whether you are scaling fast or managing distributed teams, we adapt our HR stack to your workflow.
+            </p>
+          </div>
 
           <div className="flex flex-col gap-8">
             {serviceList.map(({ icon, title, description }: ServiceProps) => (
@@ -64,10 +64,11 @@ export const Services = () => {
             ))}
           </div>
         </div>
-
         <img
-          src={cubeLeg}
-          className="w-[300px] md:w-[500px] lg:w-[600px] object-contain"
+          src={customerFirst}
+          loading="lazy"
+          decoding="async"
+          className="hidden ml-[50px] md:block md:w-[400px] lg:w-[450px] object-contain -hue-rotate-30 saturate-200 brightness-100"
           alt="About services"
         />
       </div>

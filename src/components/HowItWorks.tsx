@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
-import { MedalIcon, MapIcon, PlaneIcon, GiftIcon } from "../components/Icons";
+import { Number1Icon, Number2Icon, Number3Icon, Number4Icon } from "../components/Icons";
 
 interface FeatureProps {
   icon: JSX.Element;
@@ -9,28 +9,28 @@ interface FeatureProps {
 
 const features: FeatureProps[] = [
   {
-    icon: <MedalIcon />,
-    title: "Accessibility",
+    icon: <Number1Icon />,
+    title: "HR Diagnostic",
     description:
-      "Lorem ipsum dolor sit amet, consectetur adipisicing elit. Illum quas provident cum",
+      "Audit of employment contracts (fixed-term/permanent), salary structures, and existing recruitment workflows",
   },
   {
-    icon: <MapIcon />,
-    title: "Community",
+    icon: <Number2Icon />,
+    title: "System & SOP Setup",
     description:
-      "Lorem ipsum dolor sit amet, consectetur adipisicing elit. Illum quas provident cum",
+      "Development of an employee handbook, leave/overtime policies, and configuration of payroll and attendance systems",
   },
   {
-    icon: <PlaneIcon />,
-    title: "Scalability",
+    icon: <Number3Icon />,
+    title: "Onboarding & Migration",
     description:
-      "Lorem ipsum dolor sit amet, consectetur adipisicing elit. Illum quas provident cum",
+      "Briefing for line managers and migration of employee data, with no disruption to operations",
   },
   {
-    icon: <GiftIcon />,
-    title: "Gamification",
+    icon: <Number4Icon />,
+    title: "Periodic Monitoring",
     description:
-      "Lorem ipsum dolor sit amet, consectetur adipisicing elit. Illum quas provident cum",
+      "Monthly reporting on turnover, regulatory compliance, and performance check-ins",
   },
 ];
 
@@ -40,17 +40,17 @@ export const HowItWorks = () => {
       id="howItWorks"
       className="container text-center py-24 sm:py-32"
     >
-      <h2 className="text-3xl md:text-4xl font-bold ">
-        How It{" "}
-        <span className="bg-gradient-to-b from-primary/60 to-primary text-transparent bg-clip-text">
-          Works{" "}
-        </span>
-        Step-by-Step Guide
-      </h2>
-      <p className="md:w-3/4 mx-auto mt-4 mb-8 text-xl text-muted-foreground">
-        Lorem ipsum dolor sit amet consectetur, adipisicing elit. Veritatis
-        dolor pariatur sit!
-      </p>
+      <div className="font-bold">
+        <h2 className="text-3xl md:text-4xl">
+          How It{" "}
+          <span className="bg-gradient-to-b from-primary/60 to-primary text-transparent bg-clip-text">
+            Works{" "}
+          </span>
+        </h2>
+        <p className="max-w-[30ch] md:max-w-[50ch] mx-auto mt-2 mb-8 text-[12px] md:text-[18px] text-muted-foreground">
+          From Disorganized to Standardized in 14 Days
+        </p>
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
         {features.map(({ icon, title, description }: FeatureProps) => (
