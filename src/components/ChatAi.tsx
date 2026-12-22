@@ -33,7 +33,7 @@ export function ChatAi({ isOpen, onOpenChange }: ChatAiProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       sender: "bot",
-      text: "Halo! Ada yang bisa saya bantu seputar pembuatan landing page atau layanan jasa kami?",
+      text: "Hello! Is there anything I can help you with regarding HR services?",
     },
   ]);
   const [turnstileToken, setTurnstileToken] = useState("");
@@ -46,7 +46,7 @@ export function ChatAi({ isOpen, onOpenChange }: ChatAiProps) {
   // Buat link WhatsApp dengan pesan otomatis dari balasan terakhir AI
   const getWhatsAppUrl = () => {
     const lastBotMessage = [...messages].reverse().find((m) => m.sender === "bot")?.text;
-    const defaultText = "Halo admin, saya ingin konsultasi mengenai pembuatan landing page.";
+    const defaultText = "Halo admin, saya ingin konsultasi mengenai layanan hr.";
     const textToSend =
       messages.length > 2 && lastBotMessage
         ? `Halo admin, berikut hasil konsultasi awal saya dengan asisten AI:\n\n"${lastBotMessage}"\n\nBisa dibantu untuk langkah selanjutnya?`
@@ -88,12 +88,12 @@ export function ChatAi({ isOpen, onOpenChange }: ChatAiProps) {
         const errorMessage =
           isChatApiResponse(result) && typeof result.error === "string"
             ? result.error
-            : "Permintaan chat gagal diproses. Silakan coba lagi.";
+            : "The chat request could not be processed. Please try again.";
         throw new Error(errorMessage);
       }
 
       if (!isChatApiResponse(result) || typeof result.reply !== "string") {
-        throw new Error("Respons layanan tidak valid. Silakan coba lagi.");
+        throw new Error("Invalid service response. Please try again.");
       }
 
       const reply = result.reply;
@@ -108,7 +108,7 @@ export function ChatAi({ isOpen, onOpenChange }: ChatAiProps) {
       setError(
         requestError instanceof Error
           ? requestError.message
-          : "Terjadi gangguan koneksi. Silakan coba lagi.",
+          : "There is a connection issue. Please try again.",
       );
     } finally {
       setIsLoading(false);
@@ -123,7 +123,7 @@ export function ChatAi({ isOpen, onOpenChange }: ChatAiProps) {
       {isOpen && (
         <Card className="absolute bottom-14 right-0 md:bottom-0 md:right-14 z-50 w-[290px] sm:w-96 shadow-xl border">
           <CardHeader className="flex flex-row items-center justify-between py-3 px-4 border-b bg-primary text-primary-foreground rounded-t-lg">
-            <CardTitle className="text-sm font-medium">Konsultan Layanan</CardTitle>
+            <CardTitle className="text-sm font-medium">Chatbot Consultant</CardTitle>
             <Button
               variant="ghost"
               size="icon"
@@ -163,7 +163,7 @@ export function ChatAi({ isOpen, onOpenChange }: ChatAiProps) {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-emerald-600 text-white hover:bg-emerald-700 transition-colors"
                 >
-                  Lanjut Diskusi di WhatsApp
+                  Continue the discussion on WhatsApp
                   <ExternalLink className="h-3 w-3" />
                 </a>
               </div>
@@ -172,8 +172,7 @@ export function ChatAi({ isOpen, onOpenChange }: ChatAiProps) {
 
           <CardFooter className="flex-col items-stretch p-3 border-t">
             <p role="note" className="mb-2 text-[10px] md:text-xs leading-relaxed text-muted-foreground">
-              Catatan: Jangan memasukkan data pribadi, kata sandi, atau informasi rahasia
-              perusahaan selama percakapan.
+              Note: Do not include personal data, passwords, or confidential company information during the conversation.
             </p>
             {siteKey ? (
               <TurnstileWidget
@@ -183,7 +182,7 @@ export function ChatAi({ isOpen, onOpenChange }: ChatAiProps) {
               />
             ) : (
               <p role="alert" className="mb-2 text-xs text-destructive">
-                Verifikasi keamanan belum dikonfigurasi. Silakan hubungi kami via WhatsApp.
+                Security verification has not been configured. Please contact us via WhatsApp.
               </p>
             )}
             {error && (
@@ -196,7 +195,7 @@ export function ChatAi({ isOpen, onOpenChange }: ChatAiProps) {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-md bg-emerald-600 text-white hover:bg-emerald-700 transition-colors"
                   >
-                    Hubungi Admin via WhatsApp
+                    Contact the admin via WhatsApp
                     <ExternalLink className="h-3 w-3" />
                   </a>
                 )}
@@ -204,7 +203,7 @@ export function ChatAi({ isOpen, onOpenChange }: ChatAiProps) {
             )}
             <form onSubmit={handleSend} className="flex w-full gap-2">
               <Input
-                placeholder="Tulis pesan..."
+                placeholder="Write a message..."
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 className="text-sm"
