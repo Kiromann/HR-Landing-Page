@@ -41,18 +41,35 @@ export function ChatAi({ isOpen, onOpenChange }: ChatAiProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [isRateLimited, setIsRateLimited] = useState(false);
+  const [waCopied, setWaCopied] = useState(false);
   const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY;
 
-  // Buat link WhatsApp dengan pesan otomatis dari balasan terakhir AI
-  const getWhatsAppUrl = () => {
+  const handleOpenWhatsApp = async () => {
     const lastBotMessage = [...messages].reverse().find((m) => m.sender === "bot")?.text;
-    const defaultText = "Halo admin, saya ingin konsultasi mengenai layanan hr.";
-    const textToSend =
-      messages.length > 2 && lastBotMessage
-        ? `Halo admin, berikut hasil konsultasi awal saya dengan asisten AI:\n\n"${lastBotMessage}"\n\nBisa dibantu untuk langkah selanjutnya?`
-        : defaultText;
 
-    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(textToSend)}`;
+     // 1. Salin ringkasan AI ke clipboard (tidak tercatat di URL / riwayat browser)
+    if (messages.length > 2 && lastBotMessage && navigator.clipboard?.writeText) {
+      const detailedSummary = `Ringkasan konsultasi awal dengan asisten AI:\n"${lastBotMessage}"`;
+      try {
+        await navigator.clipboard.writeText(detailedSummary);
+        setWaCopied(true);
+        setTimeout(() => setWaCopied(false), 6000);
+      } catch {
+        // Abaikan jika browser memblokir akses clipboard otomatis
+      }
+    }
+
+    // 2. Gunakan teks pembuka generik pada URL WhatsApp (aman dari kebocoran data)
+    const safePrefilledText =
+      messages.length > 2
+        ? "Halo admin KerjaLoka HR, saya baru saja berkonsultasi awal dengan asisten AI di website dan ingin berdiskusi lebih lanjut."
+        : "Halo admin KerjaLoka HR, saya ingin berkonsultasi mengenai layanan HR untuk bisnis saya.";
+
+    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+      safePrefilledText
+    )}`;
+
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
   };
 
   const handleSend = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -156,16 +173,20 @@ export function ChatAi({ isOpen, onOpenChange }: ChatAiProps) {
 
             {/* Tombol CTA Lanjut ke WhatsApp jika konsultasi sudah berjalan */}
             {messages.length >= 4 && !isLoading && (
-              <div className="pt-2 flex justify-center">
-                <a
-                  href={getWhatsAppUrl()}
-                  target="_blank"
-                  rel="noopener noreferrer"
+              <div className="pt-2 flex flex-col items-center gap-1">
+                <button
+                  type="button"
+                  onClick={handleOpenWhatsApp}
                   className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-emerald-600 text-white hover:bg-emerald-700 transition-colors"
                 >
                   Continue the discussion on WhatsApp
                   <ExternalLink className="h-3 w-3" />
-                </a>
+                </button>
+                {waCopied && (
+                  <span className="text-[11px] text-muted-foreground text-center">
+                    Ringkasan disalin! Tinggal tempel (Paste) di WhatsApp.
+                  </span>
+                )}
               </div>
             )}
           </CardContent>
@@ -189,15 +210,14 @@ export function ChatAi({ isOpen, onOpenChange }: ChatAiProps) {
               <div role="alert" className="mb-2 space-y-1.5">
                 <p className="text-xs text-destructive">{error}</p>
                 {isRateLimited && (
-                  <a
-                    href={getWhatsAppUrl()}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <button
+                    type="button"
+                    onClick={handleOpenWhatsApp}
                     className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-md bg-emerald-600 text-white hover:bg-emerald-700 transition-colors"
                   >
-                    Contact the admin via WhatsApp
+                    Hubungi Admin via WhatsApp
                     <ExternalLink className="h-3 w-3" />
-                  </a>
+                  </button>
                 )}
               </div>
             )}

@@ -23,7 +23,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "cf:dev": "npm run build && wrangler pages dev dist --compatibility-date=2026-12-21",
+    "cf:dev": "npm run build && wrangler pages dev dist --ip localhost --compatibility-date=2026-12-21",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview"
   },

@@ -29,7 +29,7 @@ const TURNSTILE_ACTION = "hr_chat"; // Pastikan sama dengan action di TurnstileW
 
 const SYSTEM_INSTRUCTION = `
 CRITICAL LANGUAGE RULE:
-Always detect the exact language of the user's latest message (e.g., English, Indonesian, French, German, Japanese, etc.) and reply 100% in that SAME language. Keep official package names (Starter Package, Growth Package, Enterprise Package) and standard HR terms intact while translating all explanations and questions naturally.
+Always detect the exact language of the user's latest message (e.g., English, Indonesian, French, German, Japanese, etc.) and reply 100% in that SAME language for example even with typos like "culiner busines" Reply 100% in English. Keep official package names (Starter Package, Growth Package, Enterprise Package) and standard HR terms intact while translating all explanations and questions naturally.
 
 ROLE:
 You are a friendly and professional HR consultation assistant for KerjaLoka HR. Help business owners understand HR services, compare packages, and identify their initial needs before speaking with the HR team.
@@ -257,7 +257,7 @@ export async function onRequestPost({
             parts: [{ text: SYSTEM_INSTRUCTION }],
           },
           contents,
-          generationConfig: { maxOutputTokens: 512, temperature: 0.4 },
+          generationConfig: { maxOutputTokens: 512, temperature: 0.2 },
         }),
       }
     );
