@@ -1,0 +1,222 @@
+name: DevSecOps & QA Automation Pipeline
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ==========================================
+  # FASE 3A: Code Quality & Static Build Gate
+  # ==========================================
+  build-and-typecheck:
+    name: Build, Lint & Type-Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npm run lint --if-present
+
+      - name: Build static bundle
+        run: npm run build
+
+  # ==========================================
+  # FASE 3B: Secret Scanning (Gitleaks)
+  # ==========================================
+  secret-scan:
+    name: Gitleaks Secret Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ==========================================
+  # FASE 3C: QA Automation (Playwright UI & API)
+  # ==========================================
+  qa-automation:
+    name: Playwright E2E & API Security Tests
+    runs-on: ubuntu-latest
+    needs: [build-and-typecheck]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Wrangler Pages server & Playwright tests
+        env:
+          VITE_TURNSTILE_SITE_KEY: "1x00000000000000000000AA"
+          TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA"
+          TURNSTILE_EXPECTED_HOSTNAME: "localhost"
+          GEMINI_API_KEY: "dummy-ci-key-for-validation-tests"
+          GEMINI_MODEL: "gemini-3.5-flash-lite"
+        run: |
+          npm run build
+          npx wrangler pages dev dist --ip localhost --port 8788 --compatibility-date=2026-12-21 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID || true" EXIT
+
+          # Tunggu server lokal siap
+          for i in $(seq 1 20); do
+            if curl -sf http://localhost:8788 > /dev/null; then
+              echo "Wrangler server is ready"
+              break
+            fi
+            sleep 1
+          done
+
+          npx playwright test
+
+      - name: Upload Playwright failure screenshots (if any)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-results
+          path: test-results/
+          retention-days: 7
+
+  # ==========================================
+  # FASE 3D: Container Hardening, Trivy & Smoke
+  # ==========================================
+  container-security-and-smoke:
+    name: Docker Build, Trivy Scan & Health Smoke Test
+    runs-on: ubuntu-latest
+    needs: [build-and-typecheck, qa-automation]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Audit filesystem dependencies (Report only)
+        uses: aquasecurity/trivy-action@0.29.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          ignore-unfixed: true
+          severity: HIGH,CRITICAL
+          exit-code: "0"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image for verification
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          load: true
+          tags: kerjaloka-hr-web:ci-${{ github.sha }}
+
+      - name: Scan runtime Docker image with Trivy (Blocking Gate)
+        uses: aquasecurity/trivy-action@0.29.0
+        with:
+          scan-type: image
+          image-ref: kerjaloka-hr-web:ci-${{ github.sha }}
+          ignore-unfixed: true
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+
+      - name: Smoke test /health & non-root UID
+        run: |
+          docker run -d --name hr-smoke --read-only \
+            --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+            --tmpfs /var/cache/nginx:rw,noexec,nosuid,size=64m \
+            --tmpfs /var/run:rw,noexec,nosuid,size=16m \
+            --security-opt no-new-privileges:true \
+            -p 8080:8080 \
+            kerjaloka-hr-web:ci-${{ github.sha }}
+
+          trap 'docker rm -f hr-smoke || true' EXIT
+
+          for i in $(seq 1 15); do
+            if curl -sf http://127.0.0.1:8080/health | grep -q "OK"; then
+              echo "Healthcheck OK"
+              break
+            fi
+            sleep 1
+          done
+
+          curl -sfI http://127.0.0.1:8080/ | grep -qi "200"
+          USER_ID=$(docker exec hr-smoke id -u)
+          echo "Running UID: $USER_ID"
+          test "$USER_ID" -ne 0
+
+  # ==========================================
+  # FASE 4: Registry Delivery to GHCR (Main Only)
+  # ==========================================
+  publish-ghcr:
+    name: Publish Verified Image to GHCR
+    runs-on: ubuntu-latest
+    needs: [build-and-typecheck, secret-scan, qa-automation, container-security-and-smoke]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/kerjaloka-hr-web
+          tags: |
+            type=sha,prefix=,format=short
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build and push verified image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          push: true
+          load: false
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
