@@ -10,7 +10,10 @@ COPY . .
 RUN npm run build
 
 # Stage 2: Serve hasil build dengan Nginx non-root di port 8080
-FROM nginx:1.27-alpine AS runtime
+FROM nginx:alpine AS runtime
+
+# Terapkan security patch terbaru untuk semua paket OS Alpine (zlib, pcre2, busybox, dll.)
+RUN apk update && apk upgrade --no-cache
 
 # Hapus konfigurasi default dan pasang konfigurasi custom
 RUN rm -rf /etc/nginx/conf.d/*
