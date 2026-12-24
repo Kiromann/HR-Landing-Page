@@ -15,25 +15,20 @@ test.describe("KerjaLoka HR — UI & Security QA Automation", () => {
     expect(hasOverflow).toBe(false);
   });
 
-  test("2. Buka widget chat, verifikasi disclaimer privasi & mock alur chat + WhatsApp", async ({ page }) => {
+  test("2. Buka widget chat, verifikasi disclaimer privasi & batas input", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("http://localhost:8788", { waitUntil: "networkidle" });
 
-    // Mock API /api/chat agar tes berjalan tanpa membakar kuota Gemini asli
-    await page.route("**/api/chat", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          reply: "Untuk tim 20 orang, kami merekomendasikan Growth Package ($200/bulan).",
-        }),
-      });
-    });
+    // Cari tombol chat mengambang (yang berada di dalam container fixed bottom-right)
+    const chatButtons = page.locator("div.fixed button.rounded-full");
+    const count = await chatButtons.count();
 
-    await page.goto("http://localhost:8788");
-
-    // Klik tombol bulat floating chat di pojok kanan bawah
-    const chatToggle = page.locator("button.rounded-full").last();
-    await chatToggle.click();
+    for (let i = 0; i < count; i++) {
+      await chatButtons.nth(i).click();
+      if (await page.getByText("Konsultan Layanan").isVisible()) {
+        break;
+      }
+    }
 
     // Pastikan jendela chat & disclaimer privasi tampil
     await expect(page.getByText("Konsultan Layanan")).toBeVisible();

@@ -84,19 +84,22 @@ jobs:
       - name: Run Wrangler Pages server & Playwright tests
         env:
           VITE_TURNSTILE_SITE_KEY: "1x00000000000000000000AA"
-          TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA"
-          TURNSTILE_EXPECTED_HOSTNAME: "localhost"
-          GEMINI_API_KEY: "dummy-ci-key-for-validation-tests"
-          GEMINI_MODEL: "gemini-3.5-flash-lite"
         run: |
+          cat <<EOF > .dev.vars
+          TURNSTILE_SECRET_KEY=1x00000000000000000000AA
+          TURNSTILE_EXPECTED_HOSTNAME=localhost
+          GEMINI_API_KEY=dummy-ci-key-for-validation-tests
+          GEMINI_MODEL=gemini-3.5-flash-lite
+          EOF
+
           npm run build
           npx wrangler pages dev dist --ip localhost --port 8788 --compatibility-date=2026-12-21 &
           SERVER_PID=$!
-          trap "kill $SERVER_PID || true" EXIT
+          trap "kill $SERVER_PID || true; rm -f .dev.vars" EXIT
 
           # Tunggu server lokal siap
           for i in $(seq 1 20); do
-            if curl -sf http://localhost:8788 > /dev/null; then
+            if curl -sf "http://localhost:8788" > /dev/null; then
               echo "Wrangler server is ready"
               break
             fi
@@ -104,6 +107,7 @@ jobs:
           done
 
           npx playwright test
+
 
       - name: Upload Playwright failure screenshots (if any)
         if: failure()
