@@ -5,10 +5,8 @@ test.describe("KerjaLoka HR — UI & Security QA Automation", () => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("http://localhost:8788", { waitUntil: "networkidle" });
 
-    // Pastikan halaman dimuat dan judul/brand tampil
     await expect(page.locator("body")).toContainText(/KerjaLoka|HR/i);
 
-    // Pastikan tidak ada horizontal overflow di layar HP
     const hasOverflow = await page.evaluate(() => {
       return document.documentElement.scrollWidth > window.innerWidth;
     });
@@ -19,27 +17,30 @@ test.describe("KerjaLoka HR — UI & Security QA Automation", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("http://localhost:8788", { waitUntil: "networkidle" });
 
-    // Cari tombol chat mengambang (yang berada di dalam container fixed bottom-right)
-    const chatButtons = page.locator("div.fixed button.rounded-full");
-    const count = await chatButtons.count();
+    // Klik semua tombol bulat yang terlihat sampai jendela "Chatbot Consultant" terbuka
+    const roundButtons = page.locator("button.rounded-full");
+    const count = await roundButtons.count();
 
     for (let i = 0; i < count; i++) {
-      await chatButtons.nth(i).click();
-      if (await page.getByText("Konsultan Layanan").isVisible()) {
-        break;
+      const btn = roundButtons.nth(i);
+      if (await btn.isVisible()) {
+        await btn.click();
+        if (await page.getByText("Chatbot Consultant").isVisible()) {
+          break;
+        }
       }
     }
 
-    // Pastikan jendela chat & disclaimer privasi tampil
-    await expect(page.getByText("Konsultan Layanan")).toBeVisible();
-    await expect(page.getByRole("note")).toContainText(/Jangan memasukkan data pribadi/i);
+    // Pastikan judul jendela chat, disclaimer privasi, dan batas 500 karakter sesuai dengan ChatAi.tsx
+    await expect(page.getByText("Chatbot Consultant")).toBeVisible();
+    await expect(page.getByRole("note")).toContainText(/Do not include personal data/i);
 
-    // Pastikan input membatasi maksimal 500 karakter
-    const inputBox = page.getByPlaceholder("Tulis pesan...");
+    const inputBox = page.getByPlaceholder("Write a message...");
+    await expect(inputBox).toBeVisible();
     await expect(inputBox).toHaveAttribute("maxlength", "500");
   });
 
-  test("3. Uji keamanan API: tolak Origin asing (403) & payload >500 karakter (400)", async ({ request }) => {
+  test("3. Uji keamanan API: tolak Origin asing (403), payload >500 karakter (400), token kosong (400), & non-JSON (415)", async ({ request }) => {
     // Skenario A: Tembak /api/chat dari domain asing -> harus 403
     const badOriginRes = await request.post("http://localhost:8788/api/chat", {
       headers: {
@@ -60,5 +61,25 @@ test.describe("KerjaLoka HR — UI & Security QA Automation", () => {
       data: { message: longMessage, turnstileToken: "1x00000000000000000000AA" },
     });
     expect(longPayloadRes.status()).toBe(400);
+
+    // Skenario C: Kirim pesan tanpa token Turnstile -> harus 400
+    const missingTokenRes = await request.post("http://localhost:8788/api/chat", {
+      headers: {
+        "Content-Type": "application/json",
+        Origin: "http://localhost:8788",
+      },
+      data: { message: "Halo" },
+    });
+    expect(missingTokenRes.status()).toBe(400);
+
+    // Skenario D: Kirim dengan Content-Type bukan JSON -> harus 415
+    const wrongContentTypeRes = await request.post("http://localhost:8788/api/chat", {
+      headers: {
+        "Content-Type": "text/plain",
+        Origin: "http://localhost:8788",
+      },
+      data: "Halo",
+    });
+    expect(wrongContentTypeRes.status()).toBe(415);
   });
 });
