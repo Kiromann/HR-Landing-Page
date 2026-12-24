@@ -39,7 +39,7 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Lint
-        run: npm run lint --if-present
+        run: npx eslint . --ext ts,tsx
 
       - name: Build static bundle
         run: npm run build
